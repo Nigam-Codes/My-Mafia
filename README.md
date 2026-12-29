@@ -27,7 +27,7 @@ npm run build          # production build in dist/
 
 Pushing to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
 On a free GitHub plan, Pages needs the repository to be **public**. The game then
-lives at `https://<user>.github.io/<repo>/`, and that link is all anyone needs.
+lives at https://city-sleeps.github.io, and that link is all anyone needs.
 On a phone, "Add to Home Screen" installs it like an app.
 
 ## How it fits together

@@ -3,7 +3,7 @@
  * Pure, so it's tested without a network.
  */
 export const PROTOCOL = 1;
-export const PUBLIC_URL = "https://nigam-codes.github.io/My-Mafia/";
+export const PUBLIC_URL = "https://city-sleeps.github.io/";
 
 // No 0/o, 1/l/i: codes get read out across a noisy room.
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
