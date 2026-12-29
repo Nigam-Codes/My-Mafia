@@ -1,12 +1,13 @@
 /** Game.jsx — the table as one player sees it, drawn entirely from their view. */
 import { useEffect, useRef, useState } from "react";
-import { Hand, MessageCircle, Smile, SquareUserRound, Megaphone, Menu, Send, SkipForward, Pause, Play } from "lucide-react";
+import { BookOpen, Hand, MessageCircle, Smile, SquareUserRound, Megaphone, Menu, Send, SkipForward, Pause, Play } from "lucide-react";
 import { ROLE, aRole, TEAMS } from "../engine/roles.js";
 import { EMOTES } from "../engine/engine.js";
 import { CAUSES, OUTCOME, OUTCOME_TITLE, headline, quietLine, spoken } from "../narrator.js";
 import { ambience, hush, play, speak } from "../audio.js";
 import { Avatar, Button, Confirm, IconButton, Sheet, SoundButton, clock, joinNames, useCountdown } from "./kit.jsx";
 import { HoldCard, RoleFacts } from "./RoleCard.jsx";
+import { Guide } from "./Guide.jsx";
 import { Portrait } from "./art.jsx";
 import { DealList } from "./Setup.jsx";
 
@@ -342,10 +343,12 @@ function useWide() {
 
 export function GameMenu({ v, host, onClose, onLeave, manual }) {
   const [ask, setAsk] = useState(null);
+  const [guide, setGuide] = useState(false);
   const over = v.phase === "over";
   if (ask) return <Confirm {...ask} onNo={() => setAsk(null)} />;
+  if (guide) return <Sheet key="guide" title="How to play" onClose={() => setGuide(false)}><Guide inPlay={v.rolesInPlay} /></Sheet>;
   return (
-    <Sheet title="Menu" onClose={onClose}>
+    <Sheet key="menu" title="Menu" onClose={onClose}>
       {v.rolesInPlay && <div className="col"><h3>Roles in this game</h3><DealList counts={v.rolesInPlay} /></div>}
       {!v.rolesInPlay && <p className="dim">Roles were dealt at random. Nobody knows what's in play.</p>}
       {host && !over && !manual && <div className="col"><h3>Host controls</h3>
@@ -353,6 +356,7 @@ export function GameMenu({ v, host, onClose, onLeave, manual }) {
         <Button icon={SkipForward} onClick={() => setAsk({ title: "Move on now?", text: "This ends the current phase for everyone. Anyone who hasn't acted loses their turn.", yes: "Move on", onYes: () => { host.dispatch({ t: "advance" }); onClose(); } })}>End this phase now</Button>
         <label className="col" style={{ gap: 6 }}>Remove someone who has left<select className="input" value="" onChange={(e) => { const id = e.target.value; setAsk({ title: `Remove ${nameIn(v)(id)}?`, text: "They'll be out of the game. This can't be undone.", yes: "Remove", danger: true, onYes: () => { host.dispatch({ t: "remove", pid: id }); onClose(); } }); }}><option value="">Choose a player</option>{v.players.filter((p) => p.alive && p.id !== v.you?.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>}
       <History v={v} />
+      <Button icon={BookOpen} onClick={() => setGuide(true)}>How to play</Button>
       <Button onClick={() => (over ? onLeave() : setAsk({ title: "Leave the game?", text: host ? "You're running this game, so it ends for everyone." : "You'll be out for good, and the others will see that you left.", yes: "Leave", danger: true, onYes: onLeave }))}>Leave game</Button>
     </Sheet>
   );

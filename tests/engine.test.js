@@ -4,6 +4,7 @@ import { createGame, reduce, nightPrompt, winnerOf, byId, living, weightOf } fro
 import { viewFor } from "../src/engine/view.js";
 import { ROLES, ROLE } from "../src/engine/roles.js";
 import { DEFAULT_CONFIG, PRESETS, MODES, applyMode, applyPreset, presetCounts, total, validate, buildDeck, sidesOf } from "../src/engine/setup.js";
+import { ATTACKS, GUIDE, NIGHT_ORDER, READINGS } from "../src/guide.js";
 import { botNight, botVote, botTalk } from "../src/engine/bots.js";
 
 /** A game with exactly these roles in these seats: p0, p1, … */
@@ -384,3 +385,119 @@ test("bad setups are refused with a reason", () => {
   bad({ roleCounts: { godfather: 2, townsperson: 6 } }, 8, /Only one Godfather/);
 });
 
+
+/* ---- the guide says what the engine does ---- */
+
+test("guide: every role has rulings and a tip, and every night step has a name", () => {
+  assert.deepEqual(Object.keys(GUIDE).sort(), ROLES.map((r) => r.id).sort());
+  for (const [id, g] of Object.entries(GUIDE)) assert.ok(g.more.length && g.tip, id);
+  assert.deepEqual([...new Set(ROLES.map((r) => r.priority).filter((n) => n < 99))].sort((a, b) => a - b), Object.keys(NIGHT_ORDER).map(Number));
+});
+
+test("guide: the table of attacks and defences", () => {
+  // Seats: 0 attacker, 1 victim, 2 helper. Doctor and cell are tried against each attack.
+  const hit = {
+    Ordinary: { role: "mafioso", acts: { p0: { kill: "p1" } } },
+    Fire: { role: "arsonist", acts: { p0: { mode: "ignite" } }, prep: (s) => { s.players[0].flags.doused = ["p1"]; } },
+  };
+  const run = (name, victim, helper, help) => {
+    const { role, acts, prep } = hit[name];
+    const s = deal([role, victim, helper, T, T, T, T]);
+    prep?.(s);
+    return alive(night(s, { ...acts, ...help }), "p1");
+  };
+  for (const name of Object.keys(hit)) {
+    const row = ATTACKS.find((a) => a.name === name);
+    assert.equal(run(name, "serial_killer", T, {}), row.tough, `${name} against a tough role`);
+    assert.equal(run(name, T, "doctor", { p2: { target: "p1" } }), row.care, `${name} against a Doctor`);
+    assert.equal(run(name, "survivor", T, { p1: { mode: "vest" } }), row.care, `${name} against a vest`);
+    assert.equal(run(name, "veteran", T, { p1: { mode: "alert" } }), row.care, `${name} against an alert`);
+    assert.equal(run(name, T, "jailor", { p2: { target: "p1" } }), row.cell, `${name} against a cell`);
+  }
+  // Strong: a visitor to a Veteran on alert.
+  const strong = ATTACKS.find((a) => a.name === "Strong");
+  let s = night(deal(["veteran", "serial_killer", "doctor", "mafioso", T, T]), { p0: { mode: "alert" }, p1: { target: "p0" } });
+  assert.equal(alive(s, "p1"), strong.tough);
+  s = night(deal(["veteran", "serial_killer", "doctor", "mafioso", T, T]), { p0: { mode: "alert" }, p1: { target: "p0" }, p2: { target: "p1" } });
+  assert.equal(alive(s, "p1"), strong.care);
+  // Execution: nothing helps.
+  s = night(deal(["jailor", "serial_killer", "doctor", "mafioso", T, T, T]), {});
+  s = night(s, { p0: { target: "p1", mode: "execute" }, p2: { target: "p1" } });
+  assert.ok(!alive(s, "p1"));
+});
+
+test("guide: the table of readings", () => {
+  const who = { Town: "doctor", Godfather: "godfather", "Other Mafia": "spy", "Serial Killer, Arsonist": "arsonist", "Other Neutrals": "witch", "Anyone framed that night": T };
+  const word = { Town: "with the Town", Mafia: "with the Mafia", Neutral: "Neutral", Clean: "seems clean", Suspicious: "suspicious" };
+  for (const [name, det, sher] of READINGS) {
+    const s = night(deal(["detective", "sheriff", who[name], "framer", T, T, T]), { p0: { target: "p2" }, p1: { target: "p2" }, ...(/framed/.test(name) && { p3: { target: "p2" } }) });
+    assert.match(notes(s, "p0"), new RegExp(word[det]), name);
+    assert.match(notes(s, "p1"), new RegExp(word[sher]), name);
+  }
+});
+
+test("guide: a Medium's clue never names the Medium", () => {
+  for (let seed = 0; seed < 40; seed++) {
+    let s = deal(["mafioso", "medium", T, T, T]);
+    s.rng = seed;
+    s = night(s, { p0: { kill: "p2" } });
+    s = night(s, { p1: { target: "p2" } });
+    assert.match(notes(s, "p1"), /either P[034] or P[034]/);
+  }
+});
+
+test("guide: smaller rulings", () => {
+  // The Vigilante keeps the bullet if nobody was home, and spends it on a survivor.
+  let s = night(deal(["vigilante", "jailor", "doctor", "mafioso", T, T, T]), {});
+  assert.equal(byId(night(s, { p0: { target: "p3" }, p1: { target: "p3" } }), "p0").uses, 2);
+  s = night(s, { p0: { target: "p4" }, p2: { target: "p4" } });
+  assert.equal(byId(s, "p0").uses, 1);
+  assert.ok(alive(s, "p4"));
+  s = night(s, {});
+  assert.ok(alive(s, "p0"), "no guilt when the target lived");
+
+  // Alerts and vests aren't used up in a cell.
+  s = night(deal(["jailor", "veteran", "mafioso", T, T, T]), { p0: { target: "p1" }, p1: { mode: "alert" } });
+  assert.equal(byId(s, "p1").uses, 3);
+  s = night(deal(["jailor", "survivor", "mafioso", T, T, T]), { p0: { target: "p1" }, p1: { mode: "vest" } });
+  assert.equal(byId(s, "p1").uses, 3);
+
+  // A Bodyguard stays out of it when the Doctor has it covered.
+  s = night(deal(["mafioso", "bodyguard", "doctor", T, T, T]), { p0: { kill: "p3" }, p1: { target: "p3" }, p2: { target: "p3" } });
+  assert.equal(living(s).length, 6);
+
+  // Fire spares the prisoner, who has to be doused again.
+  s = deal(["arsonist", "jailor", T, T, T, "mafioso", T]);
+  s.players[0].flags.doused = ["p2", "p3"];
+  s = night(s, { p0: { mode: "ignite" }, p1: { target: "p2" } });
+  assert.ok(alive(s, "p2") && !alive(s, "p3"));
+  assert.deepEqual(byId(s, "p0").flags.doused, []);
+
+  // The Silencer can come back to someone after a night off.
+  s = night(deal(["silencer", T, T, T, T]), { p0: { target: "p1" } });
+  s = night(s, {});
+  s = night(s, { p0: { target: "p1" } });
+  assert.deepEqual(s.silenced, ["p1"]);
+
+  // A Janitor's visit shows, and a Medium still gets the side.
+  s = night(deal(["mafioso", "janitor", "lookout", "medium", T, T, T, T]), { p0: { kill: "p4" }, p1: { kill: "p4", mode: "clean" }, p2: { target: "p4" } });
+  assert.match(notes(s, "p2"), /P0 and P1|P1 and P0/);
+  s = night(s, { p3: { target: "p4" } });
+  assert.match(notes(s, "p3"), /P4 was with the Town/);
+
+  // A living couple share whatever win there is.
+  s = deal(["mafioso", T, T, T, T]);
+  s.players[0].lover = "p1"; s.players[1].lover = "p0";
+  s = reduce(s, { t: "modEnd", winner: "mafia" }, 0);
+  assert.deepEqual(s.result.winners.sort(), ["p0", "p1"]);
+});
+
+test("guide: who wins between two rival killers", () => {
+  const last = (a, b) => { const s = deal([a, b, T, T, T]); s.players.slice(2).forEach((p) => (p.alive = false)); return winnerOf(s); };
+  assert.equal(last("arsonist", "serial_killer"), "arsonist");
+  assert.equal(last("arsonist", "godfather"), "arsonist");
+  assert.equal(last("serial_killer", "mafioso"), "serial_killer");
+  const s = deal(["serial_killer", T, T, T, T]);
+  s.players.slice(2).forEach((p) => (p.alive = false));
+  assert.equal(winnerOf(s), "serial_killer");
+});

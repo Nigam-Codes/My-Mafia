@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ROLE, TEAMS } from "../engine/roles.js";
+import { GUIDE, NIGHT_ORDER } from "../guide.js";
 import { Portrait } from "./art.jsx";
 import { play } from "../audio.js";
 
@@ -31,14 +32,18 @@ export function HoldCard({ role, onSeen, label = "Press and hold to look" }) {
   );
 }
 
-export function RoleFacts({ role }) {
+/** What a role does. `brief` leaves out the fine print, for a first look at a card. */
+export function RoleFacts({ role, brief }) {
   const r = ROLE[role];
+  const { more, tip } = GUIDE[role];
   return (
     <dl className="facts">
       <div><dt>What you do</dt><dd>{r.ability}</dd></div>
       <div><dt>Limits</dt><dd>{r.limits}</dd></div>
       <div><dt>How you win</dt><dd>{r.win}</dd></div>
-      {r.priority < 99 && <div><dt>Night order</dt><dd>{r.priority} of 12. Lower acts first.</dd></div>}
+      {!brief && <div><dt>Good to know</dt><dd><ul>{more.map((m) => <li key={m}>{m}</li>)}</ul></dd></div>}
+      {!brief && <div><dt>Tip</dt><dd>{tip}</dd></div>}
+      {r.priority < 99 && <div><dt>Night order</dt><dd>{r.priority} of {Object.keys(NIGHT_ORDER).length}. Lower acts first.</dd></div>}
     </dl>
   );
 }

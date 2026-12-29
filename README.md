@@ -40,6 +40,7 @@ src/engine/   the rules. Pure functions, no screen, no network, no clock.
   view.js       what one person is allowed to know
   setup.js      presets, modes, dealing, validation, balance
   bots.js       stand-in players
+src/guide.js  How to play: rulings and tips for every role
 src/session/  table.js runs a game on one device; guest.js is a seat at another
 src/net/      WebRTC rooms and message checking
 src/ui/       screens, artwork, the city
@@ -49,7 +50,7 @@ src/store.js  profile, friends and records, kept on the device
 **Adding a role:** describe it in `roles.js`, including a `night` function that
 returns its choices, and give it an effect in `night.js`. The night screen, the
 moderator's dashboard, validation and the gallery all read from that. Then draw
-it in `ui/art.jsx`.
+it in `ui/art.jsx` and write its rulings and tip for How to play in `guide.js`.
 
 ### How a night resolves
 

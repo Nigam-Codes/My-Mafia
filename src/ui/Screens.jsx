@@ -8,6 +8,7 @@ import { OUTCOME_TITLE } from "../narrator.js";
 import { Avatar, Button, Choice, Confirm, CRESTS, Page, Sheet, SoundButton, Toggle, shrinkPhoto, useStore } from "./kit.jsx";
 import { CardFace, RoleFacts } from "./RoleCard.jsx";
 import { Portrait } from "./art.jsx";
+import { Guide } from "./Guide.jsx";
 
 export function Intro({ onDone }) {
   useEffect(() => { const t = setTimeout(onDone, 4900); return () => clearTimeout(t); }, []);
@@ -148,18 +149,9 @@ export function Gallery({ go }) {
 export function HowTo({ go }) {
   return (
     <Page title="How to play" onBack={() => go("home")}>
-      <div className="how">
-        <section className="panel col"><p>A few of you are secretly the Mafia. They know each other. Nobody else knows anything. The Mafia want to outnumber the Town; the Town want to find them first.</p></section>
-        <section className="panel col"><h2>A round</h2><ol>
-          <li><p><b>Get your card.</b> Look at it alone. It says who you are, what you can do, and how you win.</p></li>
-          <li><p><b>Night.</b> The Mafia choose someone to eliminate. Everyone with an ability uses it. If you have none, you still tap something, so nobody can tell.</p></li>
-          <li><p><b>Dawn.</b> You find out who didn't make it.</p></li>
-          <li><p><b>Day.</b> Talk. Accuse, defend, bluff. You may say anything about your role, true or not. Just never show your screen.</p></li>
-          <li><p><b>The vote.</b> Whoever gets the most votes is out. Then night falls again.</p></li></ol></section>
-        <section className="panel col"><h2>Three sides</h2>{Object.values(TEAMS).map((t) => <p key={t.id}><b className="gold">{t.name}.</b> {{ mafia: "Win when they equal or outnumber everyone else.", town: "Win when every Mafia member and lone killer is gone.", neutral: "Each has a goal of their own. It's on their card." }[t.id]}</p>)}</section>
-        <section className="panel col"><h2>When powers collide</h2><p>Attacks come in strengths. An ordinary attack is stopped by a Doctor, a vest, or tough roles like the Godfather. Fire gets through all of those, but not a jail cell.</p><p>Everything at night happens together: a Doctor who dies still saves their patient, and a killer who dies still gets their victim.</p></section>
-        <section className="panel col"><h2>First game?</h2><p>Seven or eight people, the Beginner preset, and the app as moderator. Or try Quick play first to learn against bots.</p><Button kind="blood" onClick={() => go("quick")}>Quick play</Button></section>
-      </div>
+      <Guide>
+        <section className="panel col"><h2>First game?</h2><p>Get seven or eight people together, choose the Beginner preset, and let the app be the moderator. Or learn against bots first.</p><Button kind="blood" onClick={() => go("quick")}>Quick play</Button></section>
+      </Guide>
     </Page>
   );
 }

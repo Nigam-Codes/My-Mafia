@@ -282,7 +282,7 @@ export function resolveNight(s) {
     const t = acts[p.id].target;
     if (!t) continue;
     p.flags.contacted = [...(p.flags.contacted || []), t];
-    tell(p.id, spiritSays(s, t), { about: t, verdict: byId(s, t).team });
+    tell(p.id, spiritSays(s, t, p.id), { about: t, verdict: byId(s, t).team });
   }
 
   for (const [id, a] of doomed) {
@@ -321,7 +321,7 @@ function canStillAct(s, p, b) {
 }
 
 /** A clue that narrows things down without solving them. */
-function spiritSays(s, id) {
+function spiritSays(s, id, medium) {
   const p = byId(s, id);
   const side = { mafia: "the Mafia", town: "the Town", neutral: "nobody but themselves" }[p.team];
   const intro = `${p.name} was with ${side}.`;
@@ -330,10 +330,10 @@ function spiritSays(s, id) {
     return `${intro} Of those who voted them out, ${liars === 0 ? "every one was" : `${liars} ${liars === 1 ? "was not" : "were not"}`} with the Town.`;
   }
   const by = p.death?.by;
-  if (!by) return `${intro} They'd rather not talk about the end.`;
-  const pool = s.players.filter((q) => q.id !== by && q.id !== id && q.alive);
+  // Naming the Medium as the other suspect would give the killer away.
+  const pool = s.players.filter((q) => ![by, id, medium].includes(q.id) && q.alive);
   const other = pool.length ? pool[Math.floor(random(s) * pool.length)] : null;
-  if (!other) return `${intro} They remember ${nameOf(s, by)} at the end.`;
+  if (!by || !other) return `${intro} They'd rather not talk about the end.`;
   const pair = random(s) < 0.5 ? [by, other.id] : [other.id, by];
   return `${intro} They remember a face at the end. It was either ${nameOf(s, pair[0])} or ${nameOf(s, pair[1])}.`;
 }

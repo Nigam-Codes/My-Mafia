@@ -34,6 +34,7 @@ const TOWN_WIN = "Every Mafia member and lone killer is gone.";
 
 /**
  * priority  Order in which the ability takes effect at night; lower is earlier.
+ *           99 means never. The steps are named in guide.js.
  * power     Rough strength, + helps Town and − hurts it. Used by the balance check.
  * defense   0 none, 1 survives an ordinary attack.
  * unique    Never dealt twice, even when duplicates are allowed.
@@ -56,7 +57,7 @@ export const ROLES = [
     win: MAFIA_WIN, night: mafia(),
   },
   {
-    id: "consigliere", name: "Consigliere", team: "mafia", priority: 10, power: -8,
+    id: "consigliere", name: "Consigliere", team: "mafia", priority: 9, power: -8,
     tagline: "You know everyone's secrets. It's why they still invite you.",
     ability: "Each night, learn one player's exact role.",
     limits: "You visit the player you investigate.",
@@ -78,7 +79,7 @@ export const ROLES = [
     win: MAFIA_WIN, night: mafia((c) => [target("Who takes the blame?", c.nonAllies, { optional: true })]),
   },
   {
-    id: "janitor", name: "Janitor", team: "mafia", priority: 9, power: -7, uses: 2,
+    id: "janitor", name: "Janitor", team: "mafia", priority: 8, power: -7, uses: 2,
     tagline: "By the time anyone looks, there's nothing to see.",
     ability: "Clean up after tonight's kill: the Town never learns the victim's role, but you do.",
     limits: "Twice per game. Only used up if the Mafia's kill succeeds.",
@@ -88,7 +89,7 @@ export const ROLES = [
       : []),
   },
   {
-    id: "spy", name: "Spy", team: "mafia", priority: 10, power: -6, visits: false,
+    id: "spy", name: "Spy", team: "mafia", priority: 9, power: -6, visits: false,
     tagline: "You sit two tables over and never turn around.",
     ability: "Each night, learn what kind of thing one player did: protected, investigated, attacked, or stayed in.",
     limits: "You never learn who they did it to.",
@@ -103,7 +104,7 @@ export const ROLES = [
     limits: "None.", win: TOWN_WIN, night: () => [],
   },
   {
-    id: "detective", name: "Detective", team: "town", priority: 10, power: 7,
+    id: "detective", name: "Detective", team: "town", priority: 9, power: 7,
     tagline: "The rain never stops, and neither do you.",
     ability: "Each night, learn which side one player is on: Town, Mafia or Neutral.",
     limits: "The Godfather reads as Town. A framed player reads as Mafia.",
@@ -125,7 +126,7 @@ export const ROLES = [
     win: TOWN_WIN, night: (c) => [target("Who do you guard?", c.others, { optional: true })],
   },
   {
-    id: "sheriff", name: "Sheriff", team: "town", priority: 10, power: 6,
+    id: "sheriff", name: "Sheriff", team: "town", priority: 9, power: 6,
     tagline: "You can smell a rat, even in a very good suit.",
     ability: "Each night, learn whether one player is suspicious. Mafia and lone killers are, and the Godfather can't hide from you.",
     limits: "You don't learn which kind of trouble they are. A framed player looks suspicious.",
@@ -148,7 +149,7 @@ export const ROLES = [
       ? [target(`Who do you shoot? (${left(c.uses, "bullet")})`, c.others, { optional: true })] : [],
   },
   {
-    id: "medium", name: "Medium", team: "town", priority: 11, power: 4, visits: false,
+    id: "medium", name: "Medium", team: "town", priority: 10, power: 4, visits: false,
     tagline: "The dead have opinions. You take notes.",
     ability: "Each night, contact a dead player. You learn their side, plus a clue about how they died.",
     limits: "Each spirit speaks once. Clues narrow things down; they never name a killer outright.",
@@ -159,14 +160,14 @@ export const ROLES = [
     },
   },
   {
-    id: "tracker", name: "Tracker", team: "town", priority: 11, power: 5,
+    id: "tracker", name: "Tracker", team: "town", priority: 10, power: 5,
     tagline: "Everybody leaves footprints.",
     ability: "Each night, follow one player and learn who they visited.",
     limits: "You learn where they went, not what they did there.",
     win: TOWN_WIN, night: (c) => [target("Who do you follow?", c.others, { optional: true })],
   },
   {
-    id: "lookout", name: "Lookout", team: "town", priority: 11, power: 5,
+    id: "lookout", name: "Lookout", team: "town", priority: 10, power: 5,
     tagline: "Cold coffee, dark car, clear view of the door.",
     ability: "Each night, watch one player's door and learn who visited them.",
     limits: "You learn who came, not why.",
@@ -246,7 +247,7 @@ export const ROLES = [
     },
   },
   {
-    id: "amnesiac", name: "Amnesiac", team: "neutral", priority: 12, power: 0, visits: false,
+    id: "amnesiac", name: "Amnesiac", team: "neutral", priority: 11, power: 0, visits: false,
     tagline: "Someone died tonight. Funny, their life feels familiar.",
     ability: "Choose a dead player and take over their role, their side and their way of winning.",
     limits: "Once. After that you are that role for the rest of the game.",

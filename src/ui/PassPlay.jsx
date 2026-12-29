@@ -134,7 +134,7 @@ export function RevealTurn({ v, onDone, onHide }) {
   const [seen, setSeen] = useState(false);
   return (
     <Private onHide={onHide}><h2 className="center">{nameIn(v)(v.you.id)}</h2><HoldCard role={v.you.role} onSeen={() => setSeen(true)} />
-      {seen && <><p className="center">{ROLE[v.you.role].tagline}</p><Allies v={v} /><div className="panel"><RoleFacts role={v.you.role} /></div></>}
+      {seen && <><p className="center">{ROLE[v.you.role].tagline}</p><Allies v={v} /><div className="panel"><RoleFacts role={v.you.role} brief /></div></>}
       <Hide disabled={!seen} onClick={onDone} /></Private>
   );
 }
