@@ -151,6 +151,6 @@ export function OpenVote({ table, v, avatars, onClosed }) {
       <VoteBoard v={{ ...v, you: { id: who } }} avatars={avatars} mine={v.votes[who]} onVote={(target) => { table.dispatch({ t: "vote", pid: who, target }); setPicked(null); }} /></>
       : <p className="center">Everyone has voted.</p>}
     <Button kind={who ? "" : "blood"} className="big full" onClick={() => { table.dispatch({ t: "advance" }); onClosed(); }}>{who ? "Close the vote now" : "Count the votes"}</Button>
-    {Object.keys(v.votes).length > 0 && <section className="panel"><h3>Votes so far</h3>{Object.entries(v.votes).map(([a, b]) => <div className="setting" key={a}><span>{name(a)} <span className="dim">{b === "skip" ? "skips" : "votes for"}</span> {b !== "skip" && name(b)}</span>{v.config.changeVotes && <Button className="quiet" onClick={() => setPicked(a)}>Change</Button>}</div>)}</section>}
+    {Object.keys(v.votes).length > 0 && <section className="panel"><h3>Votes so far</h3>{Object.entries(v.votes).map(([a, b]) => <div className="setting" key={a}><span>{name(a)} <span className="dim">{b === "skip" ? "skips" : "votes for"}</span> {b !== "skip" && (a === b ? "themselves" : name(b))}</span>{v.config.changeVotes && <Button className="quiet" onClick={() => setPicked(a)}>Change</Button>}</div>)}</section>}
   </>);
 }

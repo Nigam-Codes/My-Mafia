@@ -236,7 +236,7 @@ const handlers = {
     if (s.votes[pid] && !s.config.changeVotes) return false;
     if (target === null) { delete s.votes[pid]; return; }
     if (target === "skip") { if (!s.config.allowSkip) return false; }
-    else if (target === pid || !byId(s, target)?.alive || (s.runoff && !s.runoff.includes(target))) return false;
+    else if ((target === pid && !s.config.selfVote) || !byId(s, target)?.alive || (s.runoff && !s.runoff.includes(target))) return false;
     s.votes[pid] = target;
   },
 

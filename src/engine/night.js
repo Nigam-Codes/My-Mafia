@@ -326,7 +326,10 @@ function spiritSays(s, id, medium) {
   const side = { mafia: "the Mafia", town: "the Town", neutral: "nobody but themselves" }[p.team];
   const intro = `${p.name} was with ${side}.`;
   if (p.death?.cause === "vote") {
-    const liars = (p.death.voters || []).filter((v) => byId(s, v)?.team !== "town").length;
+    // Their own vote, if they cast one, says nothing about anyone else.
+    const voters = (p.death.voters || []).filter((v) => v !== id);
+    if (!voters.length) return `${intro} Nobody voted them out but themselves.`;
+    const liars = voters.filter((v) => byId(s, v)?.team !== "town").length;
     return `${intro} Of those who voted them out, ${liars === 0 ? "every one was" : `${liars} ${liars === 1 ? "was not" : "were not"}`} with the Town.`;
   }
   const by = p.death?.by;

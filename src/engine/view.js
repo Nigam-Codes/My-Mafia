@@ -8,7 +8,7 @@ import { ROLE } from "./roles.js";
 import { byId, living, nightPrompt, countVotes, canChat } from "./engine.js";
 
 const PUBLIC_CONFIG = [
-  "mode", "moderator", "anonymousVotes", "changeVotes", "allowSkip", "majority", "tie", "revealRoles",
+  "mode", "moderator", "anonymousVotes", "changeVotes", "allowSkip", "selfVote", "majority", "tie", "revealRoles",
   "speakingOrder", "discussSec", "voteSec", "nightSec", "ranked", "couples", "pace", "mafiaWin", "mayorPower", "abilities",
 ];
 

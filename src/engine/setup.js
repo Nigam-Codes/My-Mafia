@@ -28,6 +28,7 @@ export const DEFAULT_CONFIG = {
   anonymousVotes: false,
   changeVotes: true,
   allowSkip: true,
+  selfVote: false, // may players vote themselves out?
   majority: false, // needs more than half, rather than simply the most
   tie: "none", // none | runoff | random
   revealRoles: true,
@@ -112,7 +113,7 @@ export const MODES = [
   { id: "custom", name: "Custom rules", blurb: "Change anything you like.", preset: null },
 ];
 
-const MODE_FIELDS = ["revealRoles", "discussSec", "voteSec", "nightSec", "couples", "ranked", "tie", "anonymousVotes", "changeVotes"];
+const MODE_FIELDS = ["revealRoles", "discussSec", "voteSec", "nightSec", "couples", "ranked", "tie", "anonymousVotes", "changeVotes", "selfVote"];
 
 export function applyMode(config, id, n) {
   const mode = MODES.find((m) => m.id === id) || MODES[0];

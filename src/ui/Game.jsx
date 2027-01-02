@@ -238,7 +238,7 @@ export function MayorButton({ v, act }) {
 export function VoteBoard({ v, avatars, mine, onVote, disabled }) {
   const pool = v.players.filter((p) => p.alive && (!v.runoff || v.runoff.includes(p.id)));
   return (<>
-    <div className="tiles">{pool.map((p) => <Tile key={p.id} p={p} v={v} avatar={avatars[p.id]} count={v.counts?.[p.id]} on={mine === p.id} disabled={disabled || p.id === v.you?.id} onClick={() => { play("vote"); onVote(p.id); }} sub={p.id === v.you?.id ? "You" : null} />)}</div>
+    <div className="tiles">{pool.map((p) => <Tile key={p.id} p={p} v={v} avatar={avatars[p.id]} count={v.counts?.[p.id]} on={mine === p.id} disabled={disabled || (p.id === v.you?.id && !v.config.selfVote)} onClick={() => { play("vote"); onVote(p.id); }} sub={p.id === v.you?.id ? "You" : null} />)}</div>
     {v.config.allowSkip && <Button className="full" aria-pressed={mine === "skip"} kind={mine === "skip" ? "gold" : ""} icon={SkipForward} disabled={disabled} onClick={() => onVote("skip")}>Skip{v.counts?.skip ? ` (${v.counts.skip})` : ""}</Button>}
   </>);
 }
@@ -249,10 +249,10 @@ function VoteStage({ v, act, avatars }) {
   const name = nameIn(v);
   return (
     <div className="stage"><p className="lead">{headline(v)}</p>
-      <p className="center">{y?.alive ? (y.vote ? <>You voted {y.vote === "skip" ? "to skip" : <>for <b>{name(y.vote)}</b></>}. {v.config.changeVotes ? "You can still change it." : "Your vote is locked in."}</> : "Who goes? Tap to vote.") : "The dead don't vote."}<br /><span className="dim">{v.votesIn} of {alive} votes in.{v.config.anonymousVotes && " Votes are anonymous."}</span></p>
+      <p className="center">{y?.alive ? (y.vote ? <>You voted {y.vote === "skip" ? "to skip" : <>for <b>{y.vote === y.id ? "yourself" : name(y.vote)}</b></>}. {v.config.changeVotes ? "You can still change it." : "Your vote is locked in."}</> : "Who goes? Tap to vote.") : "The dead don't vote."}<br /><span className="dim">{v.votesIn} of {alive} votes in.{v.config.anonymousVotes && " Votes are anonymous."}</span></p>
       <VoteBoard v={v} avatars={avatars} mine={y?.vote} disabled={locked} onVote={(target) => act({ t: "vote", target: target === y.vote && v.config.changeVotes ? null : target })} />
       <MayorButton v={v} act={act} />
-      {v.votes && Object.keys(v.votes).length > 0 && <ul className="log panel">{Object.entries(v.votes).map(([a, b]) => <li key={a}>{name(a)} <span className="dim">{b === "skip" ? "votes to skip" : "votes for"}</span> {b !== "skip" && name(b)}</li>)}</ul>}
+      {v.votes && Object.keys(v.votes).length > 0 && <ul className="log panel">{Object.entries(v.votes).map(([a, b]) => <li key={a}>{name(a)} <span className="dim">{b === "skip" ? "votes to skip" : "votes for"}</span> {b !== "skip" && (a === b ? "themselves" : name(b))}</li>)}</ul>}
     </div>
   );
 }

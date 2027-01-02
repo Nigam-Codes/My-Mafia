@@ -175,6 +175,7 @@ export const GUIDE = {
       "Once you're voted out you've won, whatever happens next.",
       "The game carries on without you, unless the host chose to end it there.",
       "The Detective reads you as Neutral, and the Sheriff finds you clean.",
+      "If the host lets players vote for themselves, your own vote counts towards getting you out.",
     ],
     tip: "Don't beg for votes. Be nervous, get caught in a small lie, and let them feel clever.",
   },

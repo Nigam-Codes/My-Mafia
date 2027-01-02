@@ -271,6 +271,36 @@ test("voting: one vote each, no dead voters, changes only if allowed", () => {
   assert.equal(s.verdict.pid, "p0");
 });
 
+test("voting for yourself works only when the host allows it", () => {
+  const roles = ["mafioso", "mafioso", "jester", "medium", T, T, T, T, T];
+  const ballot = (s) => { while (s.phase !== "voting") s = go(s); return s; };
+  let s = ballot(deal(roles));
+  assert.equal(reduce(s, { t: "vote", pid: "p0", target: "p0" }), s, "off by default");
+
+  // A Mafia member gives themselves up; the vote counts like any other.
+  s = ballot(deal(roles, { selfVote: true }));
+  assert.equal(viewFor(s, "p0").config.selfVote, true);
+  s = vote(s, { p0: "p0", p4: "p0", p5: "p1" });
+  assert.equal(s.verdict.pid, "p0");
+  // A Medium isn't told about the vote the dead cast for themselves.
+  s = night(s, { p3: { target: "p0" } });
+  assert.match(notes(s, "p3"), /P0 was with the Mafia.*every one was with the Town/);
+
+  s = vote(deal(roles, { selfVote: true }), { p0: "p0" });
+  assert.equal(s.verdict.pid, "p0");
+  assert.match(notes(night(s, { p3: { target: "p0" } }), "p3"), /Nobody voted them out but themselves/);
+
+  // A Jester may help themselves along.
+  s = vote(deal(roles, { selfVote: true }), { p2: "p2", p4: "p2", p5: "p1" });
+  assert.ok(byId(s, "p2").won);
+  // In a runoff, only those tied may do it.
+  s = vote(deal(roles, { selfVote: true, tie: "runoff" }), { p0: "p0", p4: "p1" });
+  assert.equal(reduce(s, { t: "vote", pid: "p5", target: "p5" }), s);
+  assert.notEqual(reduce(s, { t: "vote", pid: "p1", target: "p1" }), s);
+  // Ranked keeps to fixed rules.
+  assert.equal(applyMode({ ...DEFAULT_CONFIG, selfVote: true }, "ranked", 9).selfVote, false);
+});
+
 test("ties: nobody, runoff, random", () => {
   const votes = { p1: "p2", p2: "p1" };
   let s = vote(night(deal(["mafioso", T, T, T, T]), {}), votes);

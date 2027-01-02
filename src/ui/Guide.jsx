@@ -57,7 +57,7 @@ function Rules() {
       <li>You can vote to skip. If skips match or beat the top name, nobody goes.</li>
       <li>In a tie, nobody goes.</li>
       <li>The role of whoever goes is shown to everyone.</li></Points>
-      <p className="dim">That's the usual setup. The host can ask for a second vote or a random pick on ties, require more than half the votes, make votes secret or final, remove skipping, and keep roles hidden.</p></Box>
+      <p className="dim">That's the usual setup. The host can ask for a second vote or a random pick on ties, require more than half the votes, make votes secret or final, let players vote for themselves, remove skipping, and keep roles hidden.</p></Box>
     <Box title="Night, step by step"><p>Everyone chooses at once. The choices then take effect in this order.</p>
       <ol className="steps small">{steps.map((s) => <li key={s.n}><p>{s.text} <span className="dim">{s.who}</span></p></li>)}</ol>
       <p>All attacks land together, so a Doctor who dies still saves their patient, and a killer who dies still gets their victim.</p></Box>

@@ -79,6 +79,7 @@ export function Setup({ config, n, check, onChange, passPlay }) {
           <Toggle label="Anonymous votes" hint="Show totals only, never who voted for whom." value={config.anonymousVotes} disabled={locked} onChange={(anonymousVotes) => rule({ anonymousVotes })} />
           <Toggle label="Players can change their vote" value={config.changeVotes} disabled={locked} onChange={(changeVotes) => rule({ changeVotes })} />
           <Toggle label="Players can vote to skip" value={config.allowSkip} disabled={locked} onChange={(allowSkip) => rule({ allowSkip })} />
+          <Toggle label="Players can vote for themselves" hint="Sacrifice yourself to protect a partner, or to bluff." value={!!config.selfVote} disabled={locked} onChange={(selfVote) => rule({ selfVote })} />
           <Toggle label="Needs a majority" hint="More than half of all votes, not just the most." value={config.majority} disabled={locked} onChange={(majority) => rule({ majority })} />
           <Choice label="If the vote is tied" value={config.tie} disabled={locked} options={[["none", "Nobody goes"], ["runoff", "Vote again"], ["random", "Draw lots"]]} onChange={(tie) => rule({ tie })} />
         </div></details>

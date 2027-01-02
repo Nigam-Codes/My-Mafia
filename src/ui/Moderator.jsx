@@ -94,7 +94,7 @@ function Votes({ g, live, rule, name }) {
   const counts = countVotes(g);
   const pool = living(g).filter((p) => !g.runoff || g.runoff.includes(p.id));
   return <section className="panel"><h3>Votes</h3><p>{Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${id === "skip" ? "Skip" : name(id)} ${n}`).join(", ") || "None yet."}</p>
-    {living(g).map((p) => <label className="field" key={p.id} style={{ padding: "5px 0" }}><span>{p.name}{p.flags.revealed && " (3 votes)"}</span><select className="input" aria-label={`${p.name}'s vote`} value={g.votes[p.id] || ""} onChange={(e) => rule({ t: "modVote", pid: p.id, target: e.target.value })}><option value="">{live ? "No hand up" : "Hasn't voted"}</option>{g.config.allowSkip && <option value="skip">Skip</option>}{pool.filter((q) => q.id !== p.id).map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}</select></label>)}</section>;
+    {living(g).map((p) => <label className="field" key={p.id} style={{ padding: "5px 0" }}><span>{p.name}{p.flags.revealed && " (3 votes)"}</span><select className="input" aria-label={`${p.name}'s vote`} value={g.votes[p.id] || ""} onChange={(e) => rule({ t: "modVote", pid: p.id, target: e.target.value })}><option value="">{live ? "No hand up" : "Hasn't voted"}</option>{g.config.allowSkip && <option value="skip">Skip</option>}{pool.filter((q) => q.id !== p.id || g.config.selfVote).map((q) => <option key={q.id} value={q.id}>{q.id === p.id ? "Themselves" : q.name}</option>)}</select></label>)}</section>;
 }
 
 function Ruling({ g, p, rule, onClose }) {
